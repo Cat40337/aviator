@@ -1,0 +1,148 @@
+.trend {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px 10px;
+  font-variant-numeric: tabular-nums;
+  color: #a5b3c9;
+  font-size: 12px;
+}
+
+.trend-toolbar,
+.trend-footer,
+.trend-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trend h2 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-main);
+}
+.trend-range {
+  padding: 3px;
+  margin-left: auto;
+  border-radius: 9px;
+  gap: 2px;
+  background: var(--bg-input);
+}
+
+.trend button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.trend button:hover {
+  color: #fff;
+  background: #242e41;
+}
+.trend button[aria-pressed='true'] {
+  color: #67e8f9;
+  background: #153745;
+}
+.trend #trend-close {
+  display: grid;
+  place-items: center;
+  padding: 7px;
+}
+.trend-stats {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, 1fr);
+  max-width: 740px;
+  gap: 10px;
+  margin: 15px 0 8px;
+}
+
+.trend-stats dt {
+  margin: 0 0 3px;
+  white-space: nowrap;
+}
+.trend-stats dd {
+  margin: 0;
+  font-weight: 700;
+  color: #edf2fc;
+  font-size: 17px;
+  line-height: 28px;
+}
+#trend-value {
+  color: var(--accent-cyan);
+  font-size: 24px;
+}
+#trend-plot {
+  display: block;
+  width: 100%;
+  height: clamp(176px, 19vw, 265px);
+  touch-action: pan-y;
+  cursor: crosshair;
+  outline-offset: 3px;
+}
+
+#trend-plot text {
+  font-size: 11px;
+  fill: #94a5bc;
+}
+#trend-plot .trend-tag {
+  fill: #07222b;
+  font-weight: 800;
+}
+#trend-plot:focus-visible {
+  outline: 1px solid #307382;
+}
+.trend-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 7px;
+  gap: 5px;
+}
+.trend-footer button {
+  padding: 5px 8px;
+}
+#trend-source {
+  margin-right: auto;
+}
+
+@media (max-width: 560px) {
+  .trend {
+    padding: 10px 11px 7px;
+    font-size: 11px;
+  }
+  .trend-toolbar {
+    gap: 5px;
+  }
+  .trend h2 {
+    font-size: 14px;
+  }
+  .trend-range button {
+    padding: 6px 8px;
+  }
+  .trend-stats {
+    gap: 4px;
+    margin-top: 12px;
+  }
+  .trend-stats dd {
+    font-size: 14px;
+    line-height: 23px;
+  }
+  #trend-value {
+    font-size: 19px;
+  }
+  .trend-footer {
+    gap: 2px;
+  }
+}
+
+@media (max-width: 360px) {
+  .trend-stats dd {
+    font-size: 12px;
+  }
+  #trend-value {
+    font-size: 16px;
+  }
+}

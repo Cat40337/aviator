@@ -1,0 +1,129 @@
+syntax = "proto3";
+package aviator.public.v1;
+
+option go_package = "aviator/backend/internal/gen/public/v1;publicv1";
+
+// All amounts and multipliers are scaled by 100. Times use Unix milliseconds.
+message Empty {}
+message Place {
+  string round_id = 1;
+  uint32 slot = 2;
+  uint64 amount = 3;
+  optional uint32 auto_x100 = 4;
+}
+message BetRef {
+  string round_id = 1;
+  string bet_id = 2;
+}
+message ClientEnvelope {
+  string connection_id = 1;
+  uint64 client_seq = 2;
+  string request_id = 3;
+  oneof command {
+    Empty join = 4;
+    Empty sync = 5;
+    Place place = 6;
+    BetRef cancel = 7;
+    BetRef cashout = 8;
+    Empty ping = 9;
+  }
+}
+message Welcome {
+  string connection_id = 1;
+}
+enum Phase {
+  PHASE_UNSPECIFIED = 0;
+  PHASE_WAITING = 1;
+  PHASE_FLYING = 2;
+  PHASE_SETTLING = 3;
+  PHASE_CRASHED = 4;
+}
+message Round {
+  string id = 1;
+  string betting_round_id = 2;
+  Phase phase = 3;
+  int64 starts_at = 4;
+  // Only populated on CRASHED.
+  optional uint32 result_x100 = 5;
+}
+message Result {
+  string round_id = 1;
+  int64 ended_at = 2;
+  uint32 multiplier_x100 = 3;
+}
+message History {
+  repeated Result rows = 1;
+}
+message Bet {
+  string bet_id = 1;
+  string round_id = 2;
+  uint32 slot = 3;
+  uint64 amount = 4;
+  optional uint32 cashed_x100 = 5;
+  optional uint32 auto_x100 = 6;
+}
+message Account {
+  uint64 revision = 1;
+  uint64 balance = 2;
+  repeated Bet bets = 3;
+  uint64 ledger_count = 4;
+}
+message Tier {
+  uint32 target_x100 = 1;
+  uint32 count = 2;
+  uint64 amount = 3;
+}
+message Player {
+  string id = 1;
+  string name = 2;
+  uint64 amount = 3;
+  optional uint32 cashed_x100 = 4;
+  bool lost = 5;
+}
+message Summary {
+  uint32 players = 1;
+  uint64 total = 2;
+  repeated Tier tiers = 3;
+  repeated Player recent = 4;
+}
+message Snapshot {
+  Round round = 1;
+  Account account = 2;
+  Summary summary = 3;
+}
+message Change {
+  Round round = 1;
+  optional Result result = 2;
+  Summary summary = 3;
+}
+message Receipt {
+  string request_id = 1;
+  bool accepted = 2;
+  string reason = 3;
+  Account account = 4;
+}
+message ServerEnvelope {
+  int64 server_time = 1;
+  string epoch = 2;
+  // Only room broadcasts increment seq. Snapshot provides the current cursor.
+  uint64 seq = 3;
+  oneof message {
+    Welcome welcome = 4;
+    Snapshot snapshot = 5;
+    Change change = 6;
+    Summary summary = 7;
+    Account account = 8;
+    Receipt receipt = 9;
+    Empty pong = 10;
+  }
+}
+message LedgerEntry {
+  int64 at = 1;
+  string kind = 2;
+  string detail = 3;
+  sint64 delta = 4;
+  uint64 balance_after = 5;
+}
+message LedgerPage {
+  repeated LedgerEntry rows = 1;
+}

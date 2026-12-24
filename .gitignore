@@ -1,0 +1,26 @@
+# 独立的 Sites 部署仓库
+/aviator-site/
+
+# 依赖、编译产物与测试报告
+.pnpm-store/
+node_modules/
+dist/
+dist-demo/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+
+# 本机配置、凭据和编辑器文件
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+.idea/
+.vscode/

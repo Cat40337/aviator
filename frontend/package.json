@@ -1,0 +1,50 @@
+{
+  "name": "aviator-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.6.0",
+  "scripts": {
+    "dev": "vite --mode demo",
+    "dev:online": "vite --mode online",
+    "build": "pnpm typecheck && vite build --mode online",
+    "build:demo": "pnpm typecheck && vite build --mode demo --outDir dist-demo",
+    "preview": "vite preview",
+    "preview:demo": "vite preview --outDir dist-demo",
+    "typecheck": "tsc --noEmit",
+    "proto": "buf generate ../contracts/proto/public --template buf.gen.yaml",
+    "test": "vitest run",
+    "test:e2e": "pnpm build:demo && playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:bundles": "node scripts/check-bundles.mjs",
+    "check:proto": "node scripts/check-proto.mjs",
+    "check": "pnpm check:proto && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "build:all": "pnpm build && pnpm build:demo && pnpm check:bundles"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.10.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zustand": "^5.0.9"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "^1.60.0",
+    "@bufbuild/protoc-gen-es": "^2.10.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "^6.2.5",
+    "prettier": "^3.8.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^7.3.0",
+    "vitest": "^4.0.16"
+  }
+}

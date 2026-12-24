@@ -1,0 +1,2 @@
+# Keep the checked-in Protobuf files identical to protoc-gen-es output.
+frontend/src/generated/**/*.ts linguist-generated=true whitespace=-blank-at-eof
