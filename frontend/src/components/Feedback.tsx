@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { useGame, type Notice } from '../stores/game'
-import { useService } from '../services/game'
 function Toast({ msg }: { msg: Notice }) {
   useEffect(() => {
     const timer = setTimeout(
@@ -21,45 +20,47 @@ export function Toasts() {
     </div>
   )
 }
-export function Confirm({ close }: { close: () => void }) {
-  const service = useService()
-  const cancel = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    cancel.current?.focus()
-  }, [])
+export function ResetBalance({ onConfirm }: { onConfirm: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
   return (
-    <div
-      id="confirm-modal"
-      className="open"
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="confirm-title"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') close()
-      }}
-    >
-      <div className="modal-card">
+    <>
+      <button
+        type="button"
+        className="btn-reset"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        重置余额与账单
+      </button>
+      <dialog
+        ref={dialog}
+        className="modal-card"
+        role="alertdialog"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-desc"
+        onCancel={(event) => event.stopPropagation()}
+      >
         <div id="confirm-title" className="modal-title">
           确认重置余额与账单？
         </div>
-        <div className="modal-desc">
+        <div id="confirm-desc" className="modal-desc">
           此操作将清空所有本地保存的「我的资金变动记录」，并将余额恢复为 <strong>10,000.00</strong>。
         </div>
         <div className="modal-actions">
-          <button ref={cancel} className="modal-btn modal-cancel" onClick={close}>
+          <button className="modal-btn modal-cancel" onClick={() => dialog.current?.close()}>
             取消
           </button>
           <button
             className="modal-btn modal-confirm"
             onClick={() => {
-              close()
-              void service.reset?.()
+              dialog.current?.close()
+              onConfirm()
             }}
           >
             确认重置
           </button>
         </div>
-      </div>
-    </div>
+      </dialog>
+    </>
   )
 }

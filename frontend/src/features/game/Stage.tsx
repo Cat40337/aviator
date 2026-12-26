@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import logo from '../../assets/aviator.svg'
 import { useGame } from '../../stores/game'
 import { startRenderer } from '../../engine/render'
 import styles from './Stage.module.css'
@@ -7,6 +8,7 @@ export function Stage() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const number = useRef<HTMLDivElement>(null)
   const countdown = useRef<HTMLDivElement>(null)
+  const dots = useRef<HTMLSpanElement>(null)
   const bar = useRef<HTMLDivElement>(null)
   const { phase, result } = useGame((s) => s.round)
   const connection = useGame((s) => s.connection)
@@ -17,11 +19,13 @@ export function Stage() {
         number.current!,
         bar.current!,
         countdown.current!,
+        dots.current!,
         () => useGame.getState().round,
       ),
     [],
   )
   const ready = connection === 'ready'
+  const waiting = ready && phase === 'waiting'
   const label =
     connection === 'connecting'
       ? '正在连接…'
@@ -33,10 +37,17 @@ export function Stage() {
       <canvas id="game-canvas" ref={canvas} aria-label="飞行轨迹" />
       <div id="mult-overlay">
         <div className="waiting-box" hidden={ready && phase !== 'waiting' && phase !== 'settling'}>
+          <img className={styles.logo} src={logo} width="172" height="40" alt="" />
           <div className="waiting-title">
-            {!ready ? label : phase === 'settling' ? '正在结算…' : 'Aviator · 等待下注'}
+            {!ready ? label : phase === 'settling' ? '正在结算…' : null}
+            <span hidden={!waiting}>
+              机场跑道清理中
+              <span className={styles.dots} ref={dots} aria-hidden="true">
+                .
+              </span>
+            </span>
           </div>
-          <div className={styles.countdown} hidden={!ready || phase !== 'waiting'}>
+          <div className={styles.countdown} hidden={!waiting}>
             <div className="progress-track">
               <div className="progress-fill" ref={bar} />
             </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { observeFrames } from '../../engine/frame'
 import { formatAmount, statusOf, useService, type Slot } from '../../services/game'
 import { notify, useGame } from '../../stores/game'
+import { TakeoffGlow } from '../game/TakeoffGlow'
 import css from './Betting.module.css'
 
 const presets = [10, 50, 100, 500]
@@ -93,6 +94,7 @@ function Panel({ slot, shown, show }: { slot: Slot; shown: boolean; show: (value
     } else place()
   }
   const state = cashing ? 'cashout' : cancel ? 'cancel' : paid ? 'cashed' : 'bet'
+  const visible = slot === 0 || shown
   const title = pending
     ? '处理中…'
     : cashing
@@ -122,12 +124,15 @@ function Panel({ slot, shown, show }: { slot: Slot; shown: boolean; show: (value
     <div
       className={css['bet-panel']}
       data-panel={slot}
-      hidden={slot === 1 && !shown}
+      hidden={!visible}
       id={slot ? 'second-panel' : 'first-panel'}
       role="group"
       aria-label={label}
       tabIndex={-1}
     >
+      {visible && ready && round.phase === 'waiting' && (
+        <TakeoffGlow start={round.start} className={css.panelGlow} />
+      )}
       <div className={css['panel-header']}>
         {label}
         <button

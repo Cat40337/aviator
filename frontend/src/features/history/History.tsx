@@ -1,16 +1,31 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react'
+import logo from '../../assets/aviator.svg'
 import { formatAmount, timeLabel, type Result } from '../../services/game'
 import { useGame } from '../../stores/game'
 import { Trend } from '../chart/Trend'
+import { LedgerDialog } from '../ledger/LedgerDialog'
+
 function Balance() {
   const balance = useGame((s) => s.balance)
+  const [open, setOpen] = useState(false)
+  const amount = balance === null ? '—' : formatAmount(balance)
   return (
-    <div className="balance-box">
-      <span className="balance-label">余额</span>
-      <span id="balance-display" className="balance-val tabular">
-        {balance === null ? '—' : formatAmount(balance)}
-      </span>
-    </div>
+    <>
+      <button
+        type="button"
+        className="balance-box"
+        title="查看我的资金变动记录"
+        aria-label={`余额 ${amount}，查看我的资金变动记录`}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        <span className="balance-label">余额</span>
+        <span id="balance-display" className="balance-val tabular">
+          {amount}
+        </span>
+      </button>
+      {open && <LedgerDialog close={() => setOpen(false)} />}
+    </>
   )
 }
 export function History({ children }: { children: ReactNode }) {
@@ -46,7 +61,8 @@ export function History({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!open) return
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') close()
+      // Paging may disable the focused button, leaving the key event on the document.
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -55,7 +71,7 @@ export function History({ children }: { children: ReactNode }) {
     <>
       <header>
         <div className="header-inner">
-          <Balance />
+          <img className="aviator-logo" src={logo} width="172" height="40" alt="Aviator" />
           <div className="history-inner">
             <button
               type="button"
@@ -97,6 +113,7 @@ export function History({ children }: { children: ReactNode }) {
               ))}
             </div>
           </div>
+          <Balance />
         </div>
       </header>
       <main>

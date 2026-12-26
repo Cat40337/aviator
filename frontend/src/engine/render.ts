@@ -1,6 +1,8 @@
 import { frameLoop } from './frame'
 import { WAIT, type Round } from '../services/game'
 
+const runwayDots = ['.', '..', '...']
+
 type Particle = {
   x: number
   y: number
@@ -16,6 +18,7 @@ export function startRenderer(
   multDisplay: HTMLElement,
   progress: HTMLElement,
   countdown: HTMLElement,
+  dots: HTMLElement,
   read: () => Round,
 ) {
   const canvasWrapper = canvas.parentElement!
@@ -331,9 +334,12 @@ export function startRenderer(
     phase = round.phase
     currentMultiplier = mult
     if (phase === 'waiting') {
-      const ms = Math.min(WAIT, Math.max(0, round.start - now))
-      progress.style.width = (100 * ms) / WAIT + '%'
-      const text = (ms / 1000).toFixed(1) + 's 后开始'
+      const ms = Math.max(0, round.start - now)
+      const elapsedSeconds = Math.floor(Math.max(0, WAIT - ms) / 1000)
+      const suffix = runwayDots[elapsedSeconds % runwayDots.length]
+      if (dots.textContent !== suffix) dots.textContent = suffix
+      progress.style.transform = 'scaleX(' + Math.min(1, ms / WAIT) + ')'
+      const text = ms > 0 ? (Math.ceil(ms / 100) / 10).toFixed(1) + ' 秒后起飞' : '即将起飞'
       if (countdown.textContent !== text) countdown.textContent = text
     } else if (phase === 'flying') {
       elapsedFlightSec = Math.max(0, (now - round.start) / 1000)

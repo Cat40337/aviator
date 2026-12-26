@@ -5,68 +5,98 @@
   overflow: hidden;
 }
 
-.panel-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+.round-heading {
+  margin: 0;
+  font-size: 13px;
   padding: 10px 14px;
   background: #0e121b;
   border-bottom: 1px solid var(--border);
 }
 
-.tab-btn {
-  background: transparent;
-  color: var(--text-muted);
-  border: 1px solid transparent;
-  padding: 7px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 700;
-  transition: all 0.15s ease;
-}
-
-.tab-btn:hover {
-  color: #e5e7eb;
-}
-
-.tab-btn.active {
-  background: #1c2233;
-  color: #fff;
-  border-color: var(--border-strong);
-}
-
-.tab-reset-btn {
-  margin-left: auto;
-}
-
-.tab-content {
-  display: none;
-  max-height: 290px;
-  overflow-y: auto;
-}
-
-.tab-content.active {
-  display: block;
-}
-
-#tab-my-ledger {
-  max-height: none;
-}
-
-.ledger-scroll {
+#tab-round-bets {
   max-height: 290px;
   overflow: auto;
 }
 
-.ledger-scroll .data-table td,
-.ledger-scroll .data-table th {
-  white-space: nowrap;
-  padding: 9px 10px;
+html:has(.ledger-dialog[open]) {
+  overflow: hidden;
 }
 
-.ledger-scroll .data-table td:first-child {
+.ledger-dialog {
+  width: min(680px, 100% - 24px);
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  color: var(--text-main);
+  background: var(--bg-panel);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.ledger-dialog::backdrop {
+  background: rgba(5, 7, 12, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.ledger-content {
+  display: flex;
+  flex-direction: column;
+  max-height: min(80dvh, 640px);
+}
+
+.ledger-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: #a4b2c9;
+}
+
+.ledger-heading h2 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 16px;
+}
+
+.ledger-heading button {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+
+.ledger-heading button:is(:hover, :focus-visible) {
+  color: var(--text-main);
+  background: var(--border);
+}
+
+.ledger-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ledger-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ledger-scroll :is(td, th):nth-last-child(-n + 2):not(.empty) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ledger-scroll .data-table td:first-child:not(.empty) {
   color: #94a3b8;
 }
 .ledger-scroll td.text-win {
@@ -77,19 +107,6 @@
 }
 .ledger-scroll td.text-wait {
   color: var(--text-muted);
-}
-
-@media (max-width: 540px) {
-  .ledger-scroll .data-table td,
-  .ledger-scroll .data-table th {
-    padding: 9px 5px;
-    font-size: 11px;
-  }
-  .ledger-scroll .data-table td:nth-child(3) {
-    min-width: 55px;
-    max-width: 74px;
-    white-space: normal;
-  }
 }
 
 .ledger-pager:not([hidden]) {
@@ -182,4 +199,62 @@
   text-align: center;
   color: #94a3b8;
   padding: 22px;
+}
+
+.ledger-scroll .data-table .empty {
+  padding: 44px 16px;
+}
+
+@media (max-width: 600px) {
+  .ledger-scroll :is(.data-table, tbody) {
+    display: block;
+  }
+  .ledger-scroll thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ledger-scroll tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 5px 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ledger-scroll td {
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .ledger-scroll td.empty {
+    grid-column: 1 / -1;
+  }
+  .ledger-scroll td:nth-child(1):not(.empty) {
+    grid-area: 1 / 2;
+    font-size: 11px;
+  }
+  .ledger-scroll td:nth-child(2) {
+    grid-area: 1 / 1;
+    font-weight: 700;
+  }
+  .ledger-scroll td:nth-child(3) {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .ledger-scroll td:nth-child(4) {
+    grid-area: 1 / 3;
+    font-size: 15px;
+  }
+  .ledger-scroll td:nth-child(5) {
+    grid-area: 2 / 3;
+  }
+  .ledger-scroll td:nth-child(5)::before {
+    content: '余额 ';
+  }
+  .ledger-scroll td:is(:nth-child(3), :nth-child(5)) {
+    color: #a4b2c9;
+    font-size: 12px;
+  }
 }

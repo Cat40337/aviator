@@ -1,3 +1,15 @@
+.logo {
+  width: min(166px, 90%);
+  height: auto;
+}
+
+.dots {
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  white-space: nowrap;
+}
+
 .countdown {
   display: contents;
 }
